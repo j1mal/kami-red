@@ -1,0 +1,102 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
+    id 'maven-publish'
+}
+
+version = project.modVersion
+group = project.modGroup
+
+base {
+    archivesName = project.archives_base_name
+}
+
+sourceSets.main.java {
+    // Shared libraries from the original project (git submodules), these are Minecraft independent
+    srcDirs += 'src/main/cape-api'
+    srcDirs += 'src/main/command'
+    srcDirs += 'src/main/commons'
+    srcDirs += 'src/main/event'
+}
+sourceSets.main.kotlin {
+    srcDirs += 'src/main/cape-api'
+    srcDirs += 'src/main/command'
+    srcDirs += 'src/main/commons'
+    srcDirs += 'src/main/event'
+}
+
+repositories {
+    mavenLocal()
+    // -PlocalMavenOnly resolves Maven Central artifacts from ~/.m2 only (used where Central is rate limited)
+    if (!project.hasProperty('localMavenOnly')) {
+        mavenCentral()
+    }
+}
+
+if (project.hasProperty('localMavenOnly')) {
+    // Loom adds its own Maven Central repositories (e.g. for LWJGL); point those at the local cache too
+    def localRepo = uri("${System.getProperty('user.home')}/.m2/repository/")
+    repositories.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url.toString().contains('repo.maven.apache.org')) repo.url = localRepo
+    }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/kamiblue.accesswidener')
+    mixin {
+        defaultRefmapName = 'mixins.kami.refmap.json'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
+
+    // Bundled into the jar (jar-in-jar)
+    implementation include('org.reflections:reflections:0.9.12')
+    implementation include('org.javassist:javassist:3.26.0-GA')
+    compileOnly 'org.jetbrains:annotations:20.1.0'
+
+    if (project.hasProperty('localMavenOnly')) {
+        // The Kotlin compiler needs org.jetbrains:annotations at runtime. It normally arrives through
+        // kotlin-stdlib's metadata, which can be incomplete when served from the local cache.
+        kotlinBuildToolsApiClasspath files("${System.getProperty('user.home')}/.m2/repository/org/jetbrains/annotations/13.0/annotations-13.0.jar")
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+    exclude '**/rawimagefiles'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 8
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+        freeCompilerArgs.addAll(['-Xjvm-default=all', '-Xsuppress-version-warnings'])
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+jar {
+    from('LICENSE.md')
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

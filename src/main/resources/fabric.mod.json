@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "kamiblue",
+  "version": "${version}",
+  "name": "KAMI Blue",
+  "description": "A Minecraft utility mod, ported to Fabric 1.16.5",
+  "authors": ["KAMI Blue contributors"],
+  "contact": { "sources": "https://github.com/kami-blue/client" },
+  "license": "GPL-3.0",
+  "icon": "assets/kamiblue/kami.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [{ "adapter": "kotlin", "value": "org.kamiblue.client.KamiMod" }]
+  },
+  "mixins": ["mixins.kami.json"],
+  "accessWidener": "kamiblue.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.11.3",
+    "fabric": "*",
+    "fabric-language-kotlin": "*",
+    "minecraft": "1.16.x",
+    "java": ">=8"
+  }
+}

@@ -1,0 +1,9 @@
+package org.kamiblue.client.event.events
+
+import org.kamiblue.client.util.compat.*
+
+import net.minecraft.entity.Entity
+import org.kamiblue.client.event.Cancellable
+import org.kamiblue.client.event.Event
+
+class PlayerAttackEvent(val entity: Entity) : Event, Cancellable()
