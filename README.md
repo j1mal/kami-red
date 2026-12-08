@@ -1,4 +1,4 @@
-# KAMI Red
+# KAMI Red (ts is slop btw)
 
 An open-source utility mod for modern Minecraft—currently targeting **1.16.5 Fabric**, with plans to port to **1.21+**—built as an alternate-timeline continuation of **KAMI Blue**.
 
